@@ -1,0 +1,10 @@
+{
+  "Rules": [
+    {
+      "ID": "ExpireResumesAfterOneDay",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "resumes/" },
+      "Expiration": { "Days": 1 }
+    }
+  ]
+}
