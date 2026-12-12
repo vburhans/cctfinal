@@ -35,6 +35,7 @@ cat > trust-policy.json << 'EOF'
 { "Effect": "Allow", "Principal": { "Service": "ec2.amazonaws.com" }, "Action": "sts:AssumeRole" } ] }
 EOF
 
+# E2: Create least-privilege IAM roles and inline policies for uploader and viewer.
 echo "== Uploader role (resume uploads and one SSM parameter) =="
 aws iam create-role --role-name "$UPLOADER_ROLE_NAME" \
 --assume-role-policy-document file://trust-policy.json 2>/dev/null || echo "Role exists, skipping."
@@ -94,6 +95,7 @@ aws iam add-role-to-instance-profile --instance-profile-name "$VIEWER_PROFILE_NA
 echo "Waiting 15s for IAM propagation..."
 sleep 15
 
+# E3: Build compact user-data scripts by compressing app.js and encoding application files.
 echo "== Building user-data from local lab03/ files =="
 UPLOADER_APP_JS_B64=$(gzip -c uploader-app/app.js | base64 -w0)
 UPLOADER_PKG_JSON_B64=$(base64 -w0 uploader-app/package.json)
@@ -178,6 +180,7 @@ EOF
 
 echo "Viewer user-data size: $(wc -c < user-data-viewer.sh) bytes"
 
+# E3: Base64-encode generated user-data scripts for EC2 launch template configuration.
 echo "== Building launch template data =="
 UPLOADER_USERDATA_B64=$(base64 -w0 user-data-uploader.sh)
 VIEWER_USERDATA_B64=$(base64 -w0 user-data-viewer.sh)
@@ -239,7 +242,7 @@ aws ec2 create-launch-template \
 --region "$AWS_REGION" > /dev/null
 fi
 
-# new after lab 4
+# E4: Configure load balancing, networking, security groups, and application target groups.
 echo "== Looking up the default VPC and subnets in both AZs =="
 VPC_ID=$(aws ec2 describe-vpcs \
 --filters "Name=isDefault,Values=true" \
